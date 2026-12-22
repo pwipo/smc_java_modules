@@ -147,6 +147,41 @@ public class CacheTest {
         process.execute(executionContextTool);
         executionContextTool.getOutput().forEach(m -> System.out.println(m.getMessageType() + " " + m.getValue()));
 
+        List<Function<List<Object>, IAction>> funcs2 = List.of(
+                params -> {
+                    System.out.println("func2");
+                    return new Action(
+                            List.of(
+                                    new Message(new Value(params.get(0).toString()))
+                            ),
+                            ActionType.EXECUTE
+                    );
+                }
+        );
+        executionContextTool = new ExecutionContextToolImpl(
+                List.of(
+                        List.of(
+                                new Action(
+                                        List.of(
+                                                new Message(new Value("/platform"))
+                                        ),
+                                        ActionType.EXECUTE
+                                ))), null, null, funcs2);
+        process.execute(executionContextTool);
+        executionContextTool.getOutput().forEach(m -> System.out.println(m.getMessageType() + " " + m.getValue()));
+
+        executionContextTool = new ExecutionContextToolImpl(
+                List.of(
+                        List.of(
+                                new Action(
+                                        List.of(
+                                                new Message(new Value("/platform/index.html"))
+                                        ),
+                                        ActionType.EXECUTE
+                                ))), null, null, funcs2);
+        process.execute(executionContextTool);
+        executionContextTool.getOutput().forEach(m -> System.out.println(m.getMessageType() + " " + m.getValue()));
+
         process.stop();
     }
 

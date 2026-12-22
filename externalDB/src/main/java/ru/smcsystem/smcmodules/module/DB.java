@@ -160,7 +160,7 @@ public class DB implements Module {
             Long sqlFileLastVerNew = sqlFileLastVer > 0 ? sqlFileLastVer : 1;
             for (File sqlFile : sqlFiles) {
                 String name = sqlFile.getName().toLowerCase();
-                if (name.startsWith("update_") && sqlFileLastVer>0) {
+                if (name.startsWith("update_") && sqlFileLastVer > 0) {
                     try {
                         long l = Long.parseLong(name.split("_")[1].split("\\.")[0].trim());
                         if (l > sqlFileLastVer) {
@@ -1324,7 +1324,9 @@ public class DB implements Module {
                 int elementId = 0;
                 while (scanner.hasNext()) {
                     // Get statement
-                    String rawStatement = scanner.next()/* + delimiter*/;
+                    String rawStatement = scanner.next().trim()/* + delimiter*/;
+                    if (rawStatement.startsWith("--"))
+                        continue;
                     if (rawStatement.startsWith("/*!") && rawStatement.endsWith("*/")) {
                         int i = rawStatement.indexOf(' ');
                         rawStatement = rawStatement.substring(i + 1, rawStatement.length() - " */".length());
@@ -1355,6 +1357,8 @@ public class DB implements Module {
                     int elementId = 0;
                     while (scanner.hasNext()) {
                         String rawStatement = scanner.next().trim();
+                        if (rawStatement.startsWith("--"))
+                            continue;
                         if (!rawStatement.isEmpty()) {
                             try {
                                 executeSql(externalConfigurationTool, externalExecutionContextTool, connection, false, rawStatement);

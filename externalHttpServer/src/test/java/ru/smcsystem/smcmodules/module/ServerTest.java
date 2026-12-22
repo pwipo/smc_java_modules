@@ -287,6 +287,7 @@ public class ServerTest {
         settings.put("headers", new Value(new ObjectArray(List.of("Access-Control-Allow-Origin=*", "Access-Control-Allow-Methods=POST, GET, PUT, DELETE, OPTIONS", "Access-Control-Allow-Headers=Content-Type"), ObjectType.STRING)));
         settings.put("maxFileSizeFull", new Value(-1));
         settings.put("corsAccessList", new Value(ValueType.OBJECT_ARRAY, new ObjectArray()));
+        settings.put("permitPreflight", new Value(false));
 
         Process process = new Process(
                 new ConfigurationToolImpl(
@@ -656,6 +657,7 @@ public class ServerTest {
         settings.put("headers", new Value(new ObjectArray(List.of("Access-Control-Allow-Origin=*", "Access-Control-Allow-Methods=POST, GET, PUT, DELETE, OPTIONS", "Access-Control-Allow-Headers=Content-Type"), ObjectType.STRING)));
         settings.put("maxFileSizeFull", new Value(-1));
         settings.put("corsAccessList", new Value(ValueType.OBJECT_ARRAY, new ObjectArray()));
+        settings.put("permitPreflight", new Value(false));
 
         Process process = new Process(
                 new ConfigurationToolImpl(
@@ -691,6 +693,9 @@ public class ServerTest {
                                                 new ObjectField("errorCode", 0),
                                                 new ObjectField("data", new ObjectElement(new ObjectField("result", "success1")))
                                         ))))));
+                            } else if (uri.startsWith("/bedpath")) {
+                                sendFastResp(process, reqId,
+                                        List.of(new Message(new Value(uri))));
                             } else {
                                 sendFastResp(process, reqId, List.of(
                                         // new Message(MessageType.DATA, new Date(), new Value("success")),
@@ -749,6 +754,13 @@ public class ServerTest {
             e.printStackTrace();
         }
 
+        try {
+            Thread.sleep(1000);
+            System.out.println("Response: " + sendingGetRequest(HttpClientBuilder.create(), "http://localhost:8080/bedpath/1"));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
         ExecutionContextToolImpl executionContextTool2 = new ExecutionContextToolImpl(null, null, null, null, "default", "stop");
         process.execute(executionContextTool2);
 
@@ -799,6 +811,8 @@ public class ServerTest {
                             System.out.println("func2");
                             System.out.println(list);
                             String path = (String) list.get(0);
+                            if (path.startsWith("/bedpath"))
+                                return new Action(List.of(), ActionType.EXECUTE);
                             return new Action(
                                     List.of(
                                             new Message(MessageType.DATA, new Date(), new Value(String.format("generated file for path=%s", path).getBytes()))
@@ -1089,6 +1103,7 @@ public class ServerTest {
         settings.put("headers", new Value(new ObjectArray(List.of("Access-Control-Allow-Origin=*", "Access-Control-Allow-Methods=POST, GET, PUT, DELETE, OPTIONS", "Access-Control-Allow-Headers=Content-Type"), ObjectType.STRING)));
         settings.put("maxFileSizeFull", new Value(5));
         settings.put("corsAccessList", new Value(ValueType.OBJECT_ARRAY, new ObjectArray()));
+        settings.put("permitPreflight", new Value(false));
 
         Process process = new Process(
                 new ConfigurationToolImpl(
